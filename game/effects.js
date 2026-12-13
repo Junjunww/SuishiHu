@@ -110,15 +110,23 @@ function initSound(){
   document.addEventListener('visibilitychange',()=>{if(document.hidden)soundEngine.pause();else engage()});
   window.addEventListener('pagehide',()=>soundEngine.pause());
 }
+const examples=[
+  ['play','落牌'],['draw','摸牌'],['tick','选牌'],['deal','发牌'],['swap','换牌'],
+  ['chi','吃牌'],['pon','碰牌'],['kan','杠牌'],['riichi','立直'],['ready','听牌'],
+  ['chain','连碰'],['darkKan','暗杠'],['win','自摸'],['ron','荣和'],['grand','大胡'],
+  ['multi','一炮多响'],['last','海底'],['flower','补花'],['wall','末巡'],['lock','定缺']
+];
 function soundPanel(){
   return field('sound','开启声音')+slide('volume','麻将音效')+slide('uiVolume','界面音效')+
-    line('撞击力度',seg('punch',['轻柔','清脆','重击'],prefs.punch))+field('hoverTone','鼠标经过时提示')+
-    '<div class="audition">'+['落牌','碰牌','杠牌','立直','自摸','听牌','连碰','暗杠','荣和','大胡','一炮多响','海底','补花','末巡','定缺'].map((x,i)=>button('listen:'+i,icon('play')+x,'previewSound')).join('')+'</div><small class="soundState" aria-live="polite">点击试听音效与特效。拖到 0% 可单独静音。</small>';
+    line('撞击力度',seg('punch',['轻柔','清脆','重击'],prefs.punch))+slide('clarity','牌声清脆度')+field('hoverTone','鼠标经过时提示')+
+    '<div class="audition">'+examples.map(([,x],i)=>button('listen:'+i,icon('play')+x,'previewSound')).join('')+'</div><small class="soundState" aria-live="polite">调整清脆度后会自动试听落牌声。向右更清亮，向左更柔和。</small>';
 }
 function audition(i){
-  const kind=['play','pon','kan','riichi','win','ready','chain','darkKan','ron','grand','multi','last','flower','wall','lock'][i];sound(kind);
+  const [kind,label]=examples[i];
+  sound(kind);
   D.querySelectorAll('.flourish').forEach(x=>x.remove());
-  let w=['出牌','碰','杠','立直','自摸','听牌','连碰','暗杠','荣和','大胡','多响','海底','补花','末巡','定缺'][i];fanfare(w,0,D);
+  const w=({play:'出牌',pon:'碰',kan:'杠',chi:'吃',multi:'多响'})[kind]||label;
+  fanfare(w,0,D);
   let msg=D.querySelector('.soundState');
   if(msg)msg.textContent=(!prefs.sound||!prefs.volume)?'麻将音效已静音，请开启声音并调高麻将音量。':w+' · '+prefs.volume+'% 音量'+(effects()?'':' · 动态特效已关闭');
 }

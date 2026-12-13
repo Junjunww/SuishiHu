@@ -6,7 +6,7 @@ const levelTips=['大多随机出牌，适合慢慢熟悉牌型。','会保留�
 function levelPicker(key,value){return seg(key,['宝宝级',...levels],value+1)}
 let stored;
 try{stored=JSON.parse(localStorage.getItem(key))}catch{}
-let prefs={skin:0,scene:0,cast:[4,5,6,7],punch:2,uiVolume:54,hoverTone:true,musicStyle:0,autoFire:true,musicVolume:30,volume:74,fx:true,level:1,coach:0,sound:true,speed:1,single:false,river:false,numbers:false,swap:true,...stored?.prefs};
+let prefs={skin:0,scene:0,cast:[4,5,6,7],punch:2,clarity:72,uiVolume:54,hoverTone:true,musicStyle:0,autoFire:true,musicVolume:30,volume:74,fx:true,level:1,coach:0,sound:true,speed:1,single:false,river:false,numbers:false,swap:true,...stored?.prefs};
 if(prefs.musicStyle===3)prefs.musicStyle=0;
 let online=null,roomPending=false,suspended=null;
 let g=stored?.g||M.make('cn'),undo=stored?.undo||[],stats=stored?.stats||{};
@@ -392,15 +392,15 @@ document.addEventListener('click',e=>{
 D.addEventListener('cancel',e=>{e.preventDefault();sound('uiBack');closeMenu()});
 function syncMix(){
   soundEngine.unlock(prefs);soundEngine.config(prefs);
-  for(const backup of [suspended,roomBackup])if(backup)for(const k of ['sound','volume','musicVolume','fx','punch','uiVolume','hoverTone','autoFire','musicStyle','skin','scene','cast'])backup.prefs[k]=prefs[k];
+  for(const backup of [suspended,roomBackup])if(backup)for(const k of ['sound','volume','musicVolume','fx','punch','clarity','uiVolume','hoverTone','autoFire','musicStyle','skin','scene','cast'])backup.prefs[k]=prefs[k];
 }
 document.addEventListener('input',e=>{
-  if(['volume','musicVolume','uiVolume'].includes(e.target.id)){
+  if(['volume','musicVolume','uiVolume','clarity'].includes(e.target.id)){
     prefs[e.target.id]=+e.target.value;e.target.nextElementSibling.value=e.target.value+'%';syncMix();nowPlaying();persist();
   }
 });
 document.addEventListener('change',e=>{if(e.target.id==='byMode'){reviewFilter=e.target.value;studyPage(menu)}});
-document.addEventListener('change',e=>{if(e.target.id==='volume')sound('play')});
+document.addEventListener('change',e=>{if(e.target.id==='volume'||e.target.id==='clarity')sound('play')});
 document.addEventListener('keydown',e=>{
   if(menu)return;
   if(e.key==='Escape'){sound('uiBack');resetInput();board();controls()}

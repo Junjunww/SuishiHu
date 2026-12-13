@@ -79,6 +79,49 @@ const Soundscape=(()=>{
     brush(a,at+.042,.19*w,.073,1310,4200);
     ring(a,at+.051,584*size,.057*w,.034,.002,.04);
   }
+  const tableSounds=new Set(['play','draw','tick','deal','chi','pon','kan','swap','riichi','darkKan','chain']);
+  const varied=new Set(['tick','draw','play']);
+  // An edge makes a shorter, higher click than the flat face. Staggering the
+  // resonances avoids a single loud spike when both contacts start together.
+  const edgeModes=[
+    [1140,.16,.0064],[1810,.25,.0058],[2575,.37,.0051],[3680,.32,.0044],
+    [4850,.28,.0037],[6410,.19,.0029],[8270,.115,.0018]
+  ];
+  const faceModes=[
+    [648,.18,.012],[1063,.27,.0097],[1574,.29,.0085],[2235,.32,.0075],
+    [3105,.21,.0063],[4260,.18,.0047],[5590,.14,.0036],[7620,.079,.0022]
+  ];
+  function tileVoice(a,style,clarity){
+    const tone=Math.min(1,Math.max(0,clarity/100));
+    const size=[.97,1.035,1][style],force=[.55,.91,1.05][style];
+    const bright=(.36+.89*tone)*[.77,1.07,1][style];
+    const body=(1.35-.69*tone)*[1,.91,1][style];
+    function tap(at,level,tuning=1,edge=true){
+      const amp=force*level,scale=size*tuning*(.978+Math.random()*.044);
+      const high=amp*bright;
+      for(const [hz,gain,decay] of edge?edgeModes:faceModes){
+        const color=hz<1900?amp*body:high;
+        const delay=.00026*Math.random();
+        ring(a,at+delay,hz*scale*(.994+.012*Math.random()),gain*color,decay,.000085,.014);
+      }
+      brush(a,at,.84*high,.0042,2000,10500);
+      brush(a,at+.00055,.38*high,.0085,1400,6250,.13);
+    }
+    function land(at,level=1,tuning=1){
+      level*=1.14;
+      const weight=level*body*force*[.68,.54,1][style];
+      // Corner contact, flat contact, then a quiet bounce against a neighbour.
+      const flat=at+.006+.003*Math.random();
+      tap(at,level*.94,tuning);
+      tap(flat,level*1.16,tuning,false);
+      tap(flat+.011+.005*Math.random(),level*.56,tuning*1.08);
+      tap(flat+.029+.009*Math.random(),level*.23,tuning*.92,false);
+      ring(a,flat,225*tuning,.37*weight,.013,.00065,.48);
+      ring(a,flat+.0004,389*tuning,.24*weight,.010,.0004,.16);
+      brush(a,flat,.49*weight,.025,160,1180,.14);
+    }
+    return {tap,land,force,body};
+  }
   const interfaceNotes={
     uiOpen:[74,81],uiBack:[71,62],uiSelect:[78],uiHover:[86],uiOn:[69,76],uiOff:[69,62],
     uiConfirm:[62,69,74],uiPage:[74,76],uiLow:[52],uiError:[55,54],uiSlide:[81],uiPick:[78],uiShuffle:[62,66,69]
@@ -101,10 +144,11 @@ const Soundscape=(()=>{
     });
   }
 
-  function render(kind,style=2){
+  function render(kind,style=2,clarity=72){
     const heft=[.36,.76,1.2][style]??1.2;
     const ui=kind in interfaceNotes;
     const a=buffer(ui?.87:kind==='win'?3.6:kind==='deal'?1.35:kind==='tick'||kind==='play'||kind==='draw'?.34:2.35);
+    const tile=tableSounds.has(kind)?tileVoice(a,style,clarity):null;
     if(ui)panel(a,kind);
     else if(['chain','darkKan','wall','multi','ron','grand','last','flower','lock'].includes(kind)){
       const score={
@@ -117,37 +161,50 @@ const Soundscape=(()=>{
       const beat=kind==='wall'?.205:kind==='grand'?.112:kind==='chain'?.068:.094;
       score.forEach((note,i)=>{
         const t=start+beat*i;
-        if(i===0&&!soft)strike(a,t,.9,hit?.76:.96,heft);
-        if(!soft&&i===score.length-1)strike(a,t,.79,.78,heft);
+        if(i===0&&!soft){
+          if(tile)tile.land(t,1.02,.95);else strike(a,t,.9,hit?.76:.96,heft);
+        }
+        if(!soft&&i===score.length-1){
+          if(tile)tile.land(t,.85,.91);else strike(a,t,.79,.78,heft);
+        }
         if(hit||kind==='wall'||kind==='grand')percussion(a,t,soft?.52:.7,i%2?1:3);
         mix(a,harp(note,.68),t+.015,soft?.29:.43);
         ring(a,t+.002,pitch(note)*2.01,soft?.07:.127,.22,.001);
       });
-      if(!soft){brush(a,.072,.38,.44,1200,8000,.56);ring(a,.13,78,.42*heft,.16,.005,1.76)}
+      if(!soft){brush(a,.072,.38,.44,1200,8000,.56);ring(a,.13,78,(tile?.16:.42)*heft,tile?.064:.16,.005,1.76)}
     }
     else if(kind==='deal'){
-      brush(a,0,.17,.89,180,2500,.5);
-      for(let i=0;i<32;i++)impact(a,Math.random()*.35,.055+Math.random()*.12, .77+Math.random()*.54);
-      for(let i=0;i<13;i++)impact(a,.28+i*.046+Math.random()*.012,.31+i%4*.037,.95+i%4*.047,.18);
-      strike(a,.94,.69,.88,heft);
+      brush(a,0,.14,.79,340,3600,.5);
+      for(let i=0;i<32;i++)tile.tap(Math.random()*.35,.085+Math.random()*.18,.84+Math.random()*.32);
+      for(let i=0;i<13;i++)tile.tap(.28+i*.046+Math.random()*.012,.39+i%4*.042,.96+i%4*.035,i%3!==0);
+      tile.land(.94,.73,.93);
     }else if(kind==='tick'){
-      impact(a,0,.58,1.22,.27);impact(a,.025,.22,1.16);ring(a,0,340,.3*heft,.024,.0002,.65);
+      tile.tap(0,.61,1.02,false);
+      tile.tap(.014,.46,1.05);
     }else if(kind==='play'||kind==='riichi'){
-      impact(a,0,.27,1.12,.22);brush(a,0,.31,.15,290,1920,.41);
-      strike(a,.134,1,.98,heft);impact(a,.203,.18,1.15,.14);
+      tile.tap(0,.28,1.06);
+      brush(a,0,.19*tile.force,.13,720,4600,.26);
+      tile.land(.141,kind==='riichi'?1.12:1);
       if(kind==='riichi'){
-        percussion(a,.16,.78,3);percussion(a,.32,.93,1);strike(a,.5,.74,.76,heft);
-        ring(a,.106,282,.26,.158,.001,2.52);impact(a,.26,.68,1.35,.38);mix(a,harp(69),.28,.41);mix(a,harp(76),.46,.43);
+        percussion(a,.187,.62,3);percussion(a,.32,.8,1);tile.land(.5,.9,.91);
+        ring(a,.106,282,.16,.105,.001,2.52);tile.tap(.26,.79,1.12);mix(a,harp(69),.28,.41);mix(a,harp(76),.46,.43);
       }
     }else if(kind==='draw'){
-      brush(a,0,.2,.236,220,2300,.4);impact(a,.024,.23,1.19);impact(a,.116,.65,1.05,.34);ring(a,.116,248,.23*heft,.027,.00054,.42);
+      brush(a,0,.16*tile.force,.154,640,4300,.35);
+      tile.tap(.014,.38,1.09);
+      tile.tap(.098,.78,1.02,false);
+      tile.tap(.111,.43,1.05);
     }else if(['chi','pon','kan','swap'].includes(kind)){
       const n=kind==='kan'?4:kind==='swap'?6:3;
-      brush(a,0,.16,.25,340,2280,.4);
-      for(let j=0;j<n;j++)impact(a,.015+j*.056,j===n-1?.89:.56,.99+j*.072,j===n-1?.79:.21);
-      strike(a,.015+(n-1)*.056,kind==='kan'?1.07:.84,kind==='kan'?.77:kind==='pon'?.88:1.08,heft);
-      if(kind==='kan')strike(a,.325,.75,.72,heft);
-      if(kind==='pon'||kind==='kan')ring(a,.098,98,.39*heft,.114,.001,1.25);
+      brush(a,0,.12*tile.force,.19,610,3640,.32);
+      for(let j=0;j<n-1;j++){
+        const t=.015+j*.056;
+        tile.tap(t,.74,.98+j*.034);
+        tile.tap(t+.009,.52,1.04,false);
+      }
+      tile.land(.015+(n-1)*.056,kind==='kan'?1.18:1.04,kind==='kan'?.92:kind==='pon'?.98:1.07);
+      if(kind==='kan')tile.land(.325,.88,.91);
+      if(kind==='pon'||kind==='kan')ring(a,.138,156,.22*tile.body*tile.force,.043,.001,.74);
       const notes={chi:[62,66],pon:[57,64],kan:[50,57,69],swap:[62]}[kind];
       notes.forEach((m,i)=>mix(a,harp(m,.56),.06*n+.066*i,.31));
     }else{
@@ -160,7 +217,12 @@ const Soundscape=(()=>{
       if(kind==='ready'){percussion(a,.19,.69,3);mix(a,harp(81,.52),.34,.45);ring(a,.32,877,.19,.26,.004,.09)}
       if(kind==='win'){strike(a,.002,.97,.68,heft);strike(a,.253,.65,.87,heft);brush(a,.15,.082,.93,730,3800,.78)}
     }
-    const tail=a.slice();mix(a,tail,.028,.086);mix(a,tail,.067,.043);
+    const tail=a.slice();
+    if(tile){
+      mix(a,tail,.0118,.064);mix(a,tail,.0243,.037);
+    }else{
+      mix(a,tail,.028,.086);mix(a,tail,.067,.043);
+    }
     for(let i=0;i<a.length;i++)a[i]=Math.tanh(a[i]*(ui?.92:1.22))*(ui?.8:.958);
     return a;
   }
@@ -361,16 +423,22 @@ const Soundscape=(()=>{
         if(!active){active=true;config(p)}
       }catch{}
     }
+    const take=new Map();
     function play(kind,seat=0){
       const ui=kind in interfaceNotes;
       if(!ctx||!active||!settings.sound||!(ui?settings.uiVolume:settings.volume)||document.hidden)return;
-      const id=kind+':'+(ui?0:settings.punch);
+      let id=kind+':'+(ui?0:settings.punch);
+      if(tableSounds.has(kind))id+=':'+settings.clarity;
+      if(varied.has(kind)){
+        const v=((take.get(kind)??0)+1+Math.floor(Math.random()*3))%4;
+        take.set(kind,v);id+=':'+v;
+      }
       if(!clips.has(id)){
         if(clips.size>42)clips.delete(clips.keys().next().value);
-        clips.set(id,clip(render(kind,settings.punch)));
+        clips.set(id,clip(render(kind,settings.punch,settings.clarity)));
       }
       const src=ctx.createBufferSource(),pan=ctx.createStereoPanner?.(),amp=ctx.createGain();
-      src.buffer=clips.get(id);if(['tick','draw','play'].includes(kind))src.playbackRate.value=.962+.076*Math.random();
+      src.buffer=clips.get(id);if(varied.has(kind))src.playbackRate.value=.986+.028*Math.random();
       if(pan){pan.pan.value=[0,.39,0,-.39][seat]||0;src.connect(pan).connect(amp)}else src.connect(amp);
       amp.gain.value=seat===0?1:seat===2?.62:.76; amp.connect(ui?buttons:fx);src.start();
     }

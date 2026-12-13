@@ -58,3 +58,30 @@ for(let a of [...kinds.map(k=>sound.render(k)),...Array.from({length:16},(_,i)=>
   assert.ok(Number.isFinite(energy)&&energy>0);assert.ok(peak<1&&peak>.001);
 }
 console.log('17 cues and 16 music phrases rendered');
+
+// Relative high-frequency power and contact decay should not depend on the master volume.
+function tileStats(style,clarity){
+  let total=0,delta=0,late=0;
+  for(let take=0;take<8;take++){
+    const a=sound.render('play',style,clarity);
+    for(let i=Math.round(.14*sound.rate);i<a.length;i++){
+      total+=a[i]**2;
+      delta+=(a[i]-a[i-1])**2;
+      if(i>.201*sound.rate)late+=a[i]**2;
+    }
+  }
+  return {brightness:delta/total,tail:late/total};
+}
+for(const style of [0,1,2]){
+  const dark=tileStats(style,0),normal=tileStats(style,72),bright=tileStats(style,100);
+  assert.ok(normal.brightness>dark.brightness*1.6);
+  assert.ok(bright.brightness>normal.brightness);
+  assert.ok(normal.brightness>.34&&normal.tail<.02);
+  for(const clarity of [0,72,100]){
+    for(const name of ['tick','play','draw','deal','swap','chi','pon','kan','darkKan','chain','riichi']){
+      const a=sound.render(name,style,clarity);
+      assert.ok(a.every(x=>Math.abs(x)<.97)&&a.some(x=>Math.abs(x)>.08),name);
+    }
+  }
+}
+console.log('Tile timbre, peak levels and decay verified at three strengths and clarity settings.');
