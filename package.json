@@ -1,0 +1,8 @@
+{
+  "name": "suishihu",
+  "private": true,
+  "scripts": {
+    "build": "node build.mjs SuishiHu.html",
+    "test": "node test.cjs 20 && node test-rooms.mjs && node test-sound.cjs && node test-rivals.mjs"
+  }
+}
