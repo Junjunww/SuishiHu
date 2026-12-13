@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<title>随时随地随时胡</title>
+<title>随时随地胡</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#063b35">
 <meta name="description" content="与三位 AI 牌友同桌，切换六种麻将玩法、五档难度、实时教学和逐手复盘。">
@@ -13,6 +13,8 @@
 <script defer src="mahjong.js"></script>
 <script defer src="art.js"></script>
 <script defer src="score.js"></script>
+<script defer src="song.js"></script>
+<script defer src="composer.js"></script>
 <script defer src="sound.js"></script>
 <script defer src="effects.js"></script>
 <script defer src="study.js"></script>
@@ -25,7 +27,7 @@
 </head>
 <body>
 <div id="symbols"></div>
-<main id="room" aria-label="随时随地随时胡">
+<main id="room" aria-label="随时随地胡">
   <div class="air" aria-hidden="true"></div>
   <header id="header"></header>
   <section id="board" aria-label="牌桌"></section>
@@ -35,5 +37,7 @@
   <div id="notice" role="status"></div>
 </main>
 <dialog id="dialog" aria-labelledby="modalTitle"></dialog>
+<dialog id="composerWindow" aria-label="随时作曲"></dialog>
+<script id="composeCSS" type="text/plain"></script>
 </body>
 </html>

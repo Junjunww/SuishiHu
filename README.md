@@ -1,6 +1,6 @@
-# 随时随地随时胡
+# 随时随地胡
 
-[下载单文件游戏](https://github.com/Junjunww/SuishiHu/raw/refs/heads/main/SuishiHu.html) · [下载完整源码 ZIP](https://github.com/Junjunww/SuishiHu/archive/refs/heads/main.zip)
+[下载单文件游戏](https://github.com/Junjunww/SuishiHu/raw/refs/heads/main/SuishiHu.html) · [下载随时作曲](https://github.com/Junjunww/SuishiHu/raw/refs/heads/main/HuStudio.html) · [下载完整源码 ZIP](https://github.com/Junjunww/SuishiHu/archive/refs/heads/main.zip)
 
 下载 `SuishiHu.html` 后用浏览器打开就能和三位 AI 牌友打麻将。游戏、音乐、字体和图片都在这个文件里。单机对局、教学和复盘可以断网使用，无需注册。
 
@@ -33,6 +33,17 @@ An offline mahjong game with six rulesets, five AI levels, live coaching and han
 - 「音效」里有白瓷、竹骨和霓虹三套牌声。可以分别调节牌声音量、清脆度、撞击力度和界面音量。拖动「牌声清脆度」后松开可试听落牌声。首次点击或触摸游戏后才会播放声音。
 - 自选歌曲与导入的头像只在本页使用，刷新后需要重新选择。
 
+## 随时作曲
+
+打开 `HuStudio.html` 就能直接创作，也可以在牌桌的「设置 → 音乐 → 随时作曲」进入。两个文件都包含完整的作曲工具和麻将游戏，下载其中一个即可离线使用。网页版的作曲入口是 `/studio`。
+
+1. 点击播放或按空格，听一遍《月台夜行》。从「灵感模板」可以换成吉他、电子或拨弦风格。点「作品 → 新建」可以从空白开始。
+2. 在旋律轨上点格子添加音符，向右拖动可以延长，再点一次删除。点左侧音名或按数字键 1 至 8 试听。每小节有 16 格，每四格一拍。
+3. 「一键伴奏」按旋律重新编写全曲的和弦、贝斯和鼓。按 ⌘ / Ctrl + Z 可撤销。选中音轨后，可调节明亮度、空间感、声道位置和音量，耳机图标可以单独试听。
+4. 复制小节，再改动几个音，最多可以编排 32 小节。点「设为牌桌配乐」回到游戏。开启「随牌局改变音乐」后，带鼓点的作品会随牌局增加节奏层次。
+
+浏览器允许本地存储时，草稿自动保存。「作品 → 保存一份」可保留最多 50 个版本。WAV 文件可直接播放，MIDI 可在其他编曲软件中打开，JSON 曲谱保留音色和调音设置。换设备或切换离线文件前，先导出 JSON，再从「作品 → 导入曲谱」打开。
+
 ## 可选的联网功能
 
 **模型对手**　单机实战可从 DeepSeek、Claude、千问、Gemini 中选最多三位同桌。选定座位和模型后，输入自己的 [OpenRouter 密钥](https://openrouter.ai/keys) 并验证。每次模型决策都可能产生费用。密钥只保留在当前页面的内存里，请只在可信的版本中使用。
@@ -50,13 +61,14 @@ npm test
 npm run build
 ```
 
-修改 `game/` 下的源文件后重新构建，即可打开新生成的 `SuishiHu.html`。测试使用模拟模型回复，无需密钥。
+修改 `game/` 下的源文件后重新构建，即可打开新生成的 `SuishiHu.html` 或 `HuStudio.html`。测试使用模拟模型回复，无需密钥。
 
 | 文件 | 功能 |
 | --- | --- |
 | `game/mahjong.js` | 洗牌、牌型判断、计分和本机 AI |
 | `game/rivals.js`、`game/seats.js` | 对手设置、模型请求、动作检查 |
 | `game/coaching.js`、`game/study.js`、`game/review.js` | 提示、对局记录和复盘 |
+| `game/song.js`、`game/composer.js`、`game/composer.css` | 随时作曲、调音台和音乐导出 |
 | `game/score.js` | 三首原创立体声配乐和四阶段编曲 |
 | `game/sound.js`、`game/effects.js` | 牌声、音乐播放和动画 |
 | `game/art.js`、`game/studio.js`、`game/table.css`、`game/interface.css` | 牌面、角色、背景和界面 |

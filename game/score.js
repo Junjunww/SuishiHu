@@ -182,6 +182,6 @@ const Score=(()=>{
     }
     return [left,right];
   }
-  return {frame,bpm,beat};
+  return {frame,bpm,beat,sample};
 })();
 if(typeof module!=='undefined')module.exports=Score;

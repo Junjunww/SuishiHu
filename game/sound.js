@@ -261,14 +261,19 @@ const Soundscape=(()=>{
         document.dispatchEvent(new Event('trackfailed'));
       });
     }
-    let origin=0;
+    let origin=0,held=false,composition=typeof Composer==='undefined'?null:Composer.current();
+    const userSong=()=>style===4&&composition;
+    const barTime=()=>userSong()?Song.span(composition):score.beat(style)*4;
+    function hold(value){held=value;config(settings)}
+    function useSong(song){composition=song;sequence++;signature='';origin=ctx?ctx.currentTime+.055:0}
+
     function plan(){
       if(!playing||!active||current||ctx.state!=='running'||!volumeFade)return;
-      const span=score.beat(style)*4;
+      const span=barTime();
       if(next>ctx.currentTime+.55)return;
       if(next+span<ctx.currentTime)next=origin+Math.floor((ctx.currentTime-origin)/span)*span;
       const k=Math.round((next-origin)/span);
-      const pair=score.frame((k%32+32)%32,stage,style);
+      const pair=userSong()?Song.render(composition,k%composition.bars.length,stage):score.frame((k%32+32)%32,stage,style);
       const audio=ctx.createBuffer(2,pair[0].length,rate);
       pair.forEach((v,i)=>audio.getChannelData(i).set(v));
       const s=ctx.createBufferSource();
@@ -280,13 +285,13 @@ const Soundscape=(()=>{
     }
     function config(p){
       settings=p;if(!ctx)return;
-      const on=p.sound&&active&&!document.hidden;
+      const on=p.sound&&active&&!held&&!document.hidden;
       setVolume(fx,p.volume/100);setVolume(buttons,(p.uiVolume??54)/100);setVolume(master,on?.85:0);
       const previous=style,builtIn=scene<0&&playing;
       stage=preview??(p.autoFire?level:0);
       const high=stage>=2;
-      scene=high&&files[1].length?1:p.musicStyle===3&&files[0].length&&!high?0:-1;
-      style=p.musicStyle===3?0:p.musicStyle;
+      scene=p.musicStyle!==4&&high&&files[1].length?1:p.musicStyle===3&&files[0].length&&!high?0:-1;
+      style=p.musicStyle===3||p.musicStyle===4&&!composition?0:p.musicStyle;
       setVolume(music,p.musicVolume/100*(scene>=0?.76:.94));
       const sig=on&&!p.musicPaused&&p.musicVolume?(scene>=0?'f'+scene+':'+sequence:'m'+style+':'+stage):'';
       if(sig===signature)return;
@@ -296,7 +301,7 @@ const Soundscape=(()=>{
       volumeFade=ctx.createGain();volumeFade.connect(music);volumeFade.gain.value=.001;
       volumeFade.gain.setTargetAtTime(1,now,.066);
       if(scene>=0){playFile(scene);return}
-      const span=4*score.beat(style);
+      const span=barTime();
       // Keep the playhead on the same beat when the hand changes tension.
       if(!builtIn||previous!==style)origin=now+.055;
       next=origin+Math.max(0,Math.floor((now-origin)/span))*span;
@@ -317,7 +322,7 @@ const Soundscape=(()=>{
     function track(set){return {name:files[set][index[set]]?.name||'',count:files[set].length}}
     function info(){return {level,preview,stage,scene}}
     function unlock(p){
-      if(!p.sound||document.hidden)return;
+      if(held||!p.sound||document.hidden)return;
       try{
         if(!ctx){
           const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return;
@@ -335,7 +340,7 @@ const Soundscape=(()=>{
     const take=new Map();
     function play(kind,seat=0){
       const ui=kind in interfaceNotes;
-      if(!ctx||!active||!settings.sound||!(ui?settings.uiVolume:settings.volume)||document.hidden)return;
+      if(held||!ctx||!active||!settings.sound||!(ui?settings.uiVolume:settings.volume)||document.hidden)return;
       let id=kind+':'+(ui?0:settings.punch);
       if(tableSounds.has(kind))id+=':'+settings.clarity+':'+settings.material;
       if(['play','pon','kan','riichi','win','darkKan','multi','grand','ron'].includes(kind)){
@@ -359,7 +364,7 @@ const Soundscape=(()=>{
       amp.gain.value=seat===0?1:seat===2?.62:.76; amp.connect(ui?buttons:fx);src.start();
     }
     function pause(){active=false;config(settings)}
-    return {unlock,config,play,pause,track,info,musicFiles,nextSong,setStage,auditionStage};
+    return {unlock,config,play,pause,track,info,hold,useSong,song:()=>composition,musicFiles,nextSong,setStage,auditionStage};
   }
   return {render,score,tension,rate,create};
 })();

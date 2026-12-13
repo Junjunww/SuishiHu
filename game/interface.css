@@ -293,3 +293,13 @@ body #room .tableLine{mask-image:linear-gradient(to right,black 12%,transparent 
   #room .seat0 .state{right:auto;top:97%}
   #room .row2{top:20.4%}
 }
+
+#room header .brand b span{display:inline-block;width:2.26em;font-size:.57em}
+#room header .brand b{font-size:1.05em;gap:.12em}
+#composerWindow{inset:0;width:100%;height:100dvh;max-width:100%;max-height:100dvh;padding:0;margin:0;border:0;border-radius:0;background:#10141d;box-shadow:none;overflow:auto;overscroll-behavior:contain;animation:none;color-scheme:dark}
+#composerWindow::backdrop{background:#10141d;backdrop-filter:none}
+.studio .composeRow{display:flex;align-items:center;gap:13px;border:1px solid var(--lineUI);background:var(--surface);padding:9px 12px;margin:10px 0 3px;border-radius:10px}
+.studio .composeBtn{color:var(--accent);background:var(--tint);border:1px solid var(--lineUI);font-size:15px;padding:10px 16px;flex:none}
+.studio .composeRow .savedTune,.studio .composeRow small{min-width:0;max-width:100%;margin-left:auto}
+#userTune,.playerPanel .playing b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+@media(max-width:460px){.studio .composeRow small{font-size:12px}.studio .composeRow{padding:8px;gap:7px}.studio .composeBtn{font-size:14px;padding:8px}}

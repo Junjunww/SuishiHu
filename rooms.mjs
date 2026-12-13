@@ -121,6 +121,10 @@ async function route(request,env){
     try{let cmd=await request.json();return json(await handleRoom(env.DB,cmd))}
     catch(e){return json({error:/^[\u4e00-\u9fa5]/.test(e.message)?e.message:'房间暂时无法连接'})}
   }
+  if(request.method==='GET'&&(url.pathname==='/studio'||url.pathname==='/studio/offline')){
+    const studio=page.replace('<html lang="zh-CN">','<html lang="zh-CN" data-compose>').replace('<title>随时随地胡</title>','<title>随时作曲</title>');
+    return new Response(studio,{headers:{'content-type':'text/html; charset=utf-8','cache-control':'private, no-cache','referrer-policy':'no-referrer',...(url.pathname.endsWith('offline')?{'content-disposition':'attachment; filename="HuStudio.html"'}:{})}});
+  }
   if(request.method==='GET'&&(url.pathname==='/'||url.pathname==='/index.html'||url.pathname==='/offline')){
     let offline=url.pathname==='/offline';
     return new Response(page,{headers:{'content-type':'text/html; charset=utf-8','cache-control':'private, no-cache','referrer-policy':'no-referrer',...(offline?{'content-disposition':'attachment; filename="SuishiHu.html"'}:{})}});

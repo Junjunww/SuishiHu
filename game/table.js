@@ -12,7 +12,7 @@ if(!stored){
 }else if(prefs.scene===3&&prefs.skin===6&&stored.prefs?.material===undefined&&prefs.cast.join()==='4,5,6,7'){
   prefs.cast=[8,9,10,11];prefs.material=2;
 }
-if(prefs.musicStyle===3)prefs.musicStyle=0;
+if(prefs.musicStyle===3||prefs.musicStyle===4&&!soundEngine.song())prefs.musicStyle=0;
 let online=null,roomPending=false,suspended=null;
 let g=stored?.g||M.make('cn'),undo=stored?.undo||[],stats=stored?.stats||{};
 let chosen=-1,selected=[],declaring=false,pilot=false,once=false,menu='',timer,flashTimer,modalPlan,review=false;
@@ -38,8 +38,8 @@ $('symbols').innerHTML=Art.defs();
 document.querySelector('.air').innerHTML=M.range(24).map(i=>'<i style="left:'+(i%2?97-(i*7%19):2+i*7%19)+'%;top:'+(i*37%85+8)+'%;animation-delay:-'+(i*2.4%7)+'s"></i>').join('');
 function header(){
   const bars='<i class="meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></i>';
-  const track=button('music',bars+'<span class="trackTitle">'+trackNames[prefs.musicStyle]+'</span>','round discBtn'+(prefs.sound&&!prefs.musicPaused&&prefs.musicVolume?' live':''),'aria-label="背景音乐" title="背景音乐"');
-  $('header').innerHTML='<div class="brand">'+tile(18,'mark')+'<b><span>随时随地</span>随时胡</b></div><span class="divider"></span>'+
+  const track=button('music',bars+'<span class="trackTitle">'+(prefs.musicStyle===4?'我的创作':trackNames[prefs.musicStyle])+'</span>','round discBtn'+(prefs.sound&&!prefs.musicPaused&&prefs.musicVolume?' live':''),'aria-label="背景音乐" title="背景音乐"');
+  $('header').innerHTML='<div class="brand">'+tile(18,'mark')+'<b><span>随时随地</span>胡</b></div><span class="divider"></span>'+
     button('variant',icon('cards')+current().title+icon('down','chev'),'selector')+
     button('difficulty',icon('levels')+'<span>AI 对手 · '+levels[prefs.level]+'</span>'+icon('down','chev'),'selector ai')+
     '<div class="spacer"></div>'+circleBtn('skins','skin','更换外观','dress')+track+circleBtn('friends','friends','邀请好友','invite')+circleBtn('audio',prefs.sound?'volume':'muted',prefs.sound?'关闭声音':'开启声音','sound')+
@@ -502,4 +502,5 @@ async function contact(action,extra={}){
 initSound();initStudio();tableAI.restore();
 render();
 if(location.protocol!=='file:'&&/^[a-f0-9]{32}$/.test(plannedRoom))open('friends');
+else if(document.documentElement.hasAttribute('data-compose'))openComposer();
 else animateDeal();

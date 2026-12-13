@@ -17,10 +17,11 @@ function musicPanel(){
       button('pickSong:'+i,file.count?'换歌':'选本地音乐','tinyControl')+'<input hidden type="file" multiple accept="audio/*,.mp3,.m4a,.wav,.ogg,.flac" id="song'+i+'"></div>';
   };
   const style=prefs.musicStyle;
-  const art=style===3?2:style,paused=prefs.musicPaused||!prefs.sound||!prefs.musicVolume;
-  return '<div class="playerPanel cover'+art+'"><div class="coverArt"></div><div class="playing"><span>'+icon('music')+'<span id="playingNow" role="status"></span></span><b>'+trackNames[style]+'</b></div>'+
+  const art=style>=3?2:style,paused=prefs.musicPaused||!prefs.sound||!prefs.musicVolume;
+  return '<div class="playerPanel cover'+art+'"><div class="coverArt"></div><div class="playing"><span>'+icon('music')+'<span id="playingNow" role="status"></span></span><b>'+(trackNames[style]||'我的创作')+'</b></div>'+
     button('musicPause',icon(paused?'play':'pause'),'pauseTrack','aria-label="'+(paused?'播放音乐':'暂停音乐')+'"')+'</div>'+
     '<div class="trackList">'+trackNames.map((name,i)=>button('tune:'+i,'<span class="coverArt cover'+i+'">'+(i===3?icon('music'):'')+'</span><span><b>'+name+'</b><small>'+['电钢琴 · 94 BPM','太鼓与拨弦 · 148 BPM','合成器 · 126 BPM','导入本地歌曲'][i]+'</small></span>'+(i===style?icon('check'):''),'trackCard'+(i===style?' selected':''),'aria-pressed="'+(style===i)+'"')).join('')+'</div>'+
+    '<div class="composeRow">'+button('compose',icon('music')+'随时作曲','move composeBtn')+(soundEngine.song()?button('tune:4','<span id="userTune"></span>'+(style===4?icon('check'):''),'tinyControl savedTune'+(style===4?' selected':''),'aria-pressed="'+(style===4)+'"'):'<small>点格子写歌，设为牌桌配乐</small>')+'</div>'+
     (!prefs.sound?field('sound','开启声音'):'')+slide('musicVolume','音乐音量')+
     field('autoFire','随牌局改变音乐')+
     '<div class="stageList">'+stageNames.map((s,i)=>button('stage:'+i,icon('play')+s,'previewSound '+(preview===i?'selected':''),'aria-pressed="'+(preview===i)+'"')).join('')+'</div>'+
@@ -39,7 +40,8 @@ function nowPlaying(){
   const name=info.scene>=0?soundEngine.track(info.scene).name:'';
   now.textContent=!prefs.sound?'声音已关闭':prefs.musicPaused?'音乐已暂停':!prefs.musicVolume?'音乐已静音':(info.preview!==null?'试听':'播放中')+' · '+stageNames[info.stage]+(name?' · '+name:'');
   const headline=now.closest('.playing').querySelector('b');
-  headline.textContent=info.scene>=0?(info.scene?'自选高潮曲':'我的歌单'):trackNames[prefs.musicStyle===3?0:prefs.musicStyle];
+  if($('userTune'))$('userTune').textContent=soundEngine.song().title;
+  headline.textContent=prefs.musicStyle===4?soundEngine.song().title:info.scene>=0?(info.scene?'自选高潮曲':'我的歌单'):trackNames[prefs.musicStyle===3?0:prefs.musicStyle];
 }
 function themeRibbon(){
   return '<div class="themeRibbon">'+button('neonSet','<span>霓虹夜城</span><small>街头群像 · 电子舞曲</small>','setLook sceneNeon')+
@@ -67,6 +69,7 @@ function refreshStudio(){
 }
 function studioAction(cmd){
   let [a,v]=cmd.split(':'),n=Number(v);
+  if(a==='compose'){openComposer();return true}
   if(appearance(a,n))return true;
   if(a==='section'||a==='skins'||a==='music'){
     sectionIndex=a==='music'?2:a==='skins'?3:n;soundEngine.auditionStage(null);showStudio();D.scrollTop=0;return true;
@@ -81,7 +84,7 @@ function studioAction(cmd){
     refreshStudio();return true;
   }
   if(a==='pickSong'||a==='tune'&&n===3&&!soundEngine.track(0).count){$('song'+(a==='tune'?0:n)).click();return true}
-  if(a==='tune'||a==='stage'){prefs.musicPaused=false;prefs.musicVolume||=30}
+  if(a==='tune'||a==='stage'){prefs.sound=true;prefs.musicPaused=false;prefs.musicVolume||=30}
   if(a==='tune'){prefs.musicStyle=n;soundEngine.auditionStage(0);refreshStudio();return true}
   if(a==='stage'){soundEngine.auditionStage(soundEngine.info().preview===n?null:n);refreshStudio();return true}
   if(a==='skipSong'){soundEngine.nextSong(n);refreshStudio();return true}
@@ -188,3 +191,31 @@ document.addEventListener('change',e=>{
   };
   pic.onerror=()=>{URL.revokeObjectURL(url);sound('uiError')};pic.src=url;
 });
+
+function openComposer(){
+  const host=$('composerWindow');
+  if(host.open)return;
+  clearTimeout(timer);tableAI.cancel();soundEngine.hold(true);
+  const fromSettings=menu==='settings';
+  if(!menu)menu='composer';
+  const target=document.createElement('div');
+  host.replaceChildren(target);
+  const stop=Composer.mount(target,song=>{
+    host.close();host.replaceChildren();host.oncancel=null;
+    if(menu==='composer')menu='';
+    if(song){
+      soundEngine.useSong(song);prefs.musicStyle=4;prefs.musicPaused=false;prefs.sound=true;prefs.musicVolume||=36;
+      soundEngine.auditionStage(null);
+      if(menu==='settings')closeMenu();
+    }
+    soundEngine.hold(false);syncMix();persist();
+    if(!song&&fromSettings&&menu==='settings')showStudio();
+    if(!menu){header();run()}
+    if(song)flash('已设为牌桌配乐');
+    document.title='随时随地胡';
+    if(location.pathname==='/studio')history.replaceState(null,'','/');
+  });
+  document.title='随时作曲';
+  host.oncancel=e=>{e.preventDefault();stop()};
+  host.showModal();
+}
