@@ -6,7 +6,12 @@ const levelTips=['大多随机出牌，适合慢慢熟悉牌型。','会保留�
 function levelPicker(key,value){return seg(key,['宝宝级',...levels],value+1)}
 let stored;
 try{stored=JSON.parse(localStorage.getItem(key))}catch{}
-let prefs={skin:0,scene:0,cast:[4,5,6,7],punch:2,clarity:72,uiVolume:54,hoverTone:true,musicStyle:0,autoFire:true,musicVolume:30,volume:74,fx:true,level:1,coach:0,sound:true,speed:1,single:false,river:false,numbers:false,swap:true,...stored?.prefs};
+let prefs={skin:0,scene:0,cast:[4,5,6,7],punch:2,material:0,clarity:72,uiVolume:54,hoverTone:true,musicStyle:0,musicPaused:false,autoFire:true,musicVolume:30,volume:74,fx:true,level:1,coach:0,sound:true,speed:1,single:false,river:false,numbers:false,swap:true,...stored?.prefs};
+if(!stored){
+  Object.assign(prefs,{scene:3,skin:6,musicStyle:2,material:2,cast:[8,9,10,11]});
+}else if(prefs.scene===3&&prefs.skin===6&&stored.prefs?.material===undefined&&prefs.cast.join()==='4,5,6,7'){
+  prefs.cast=[8,9,10,11];prefs.material=2;
+}
 if(prefs.musicStyle===3)prefs.musicStyle=0;
 let online=null,roomPending=false,suspended=null;
 let g=stored?.g||M.make('cn'),undo=stored?.undo||[],stats=stored?.stats||{};
@@ -32,10 +37,12 @@ function flash(s){
 $('symbols').innerHTML=Art.defs();
 document.querySelector('.air').innerHTML=M.range(24).map(i=>'<i style="left:'+(i%2?97-(i*7%19):2+i*7%19)+'%;top:'+(i*37%85+8)+'%;animation-delay:-'+(i*2.4%7)+'s"></i>').join('');
 function header(){
+  const bars='<i class="meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></i>';
+  const track=button('music',bars+'<span class="trackTitle">'+trackNames[prefs.musicStyle]+'</span>','round discBtn'+(prefs.sound&&!prefs.musicPaused&&prefs.musicVolume?' live':''),'aria-label="背景音乐" title="背景音乐"');
   $('header').innerHTML='<div class="brand">'+tile(18,'mark')+'<b><span>随时随地</span>随时胡</b></div><span class="divider"></span>'+
     button('variant',icon('cards')+current().title+icon('down','chev'),'selector')+
     button('difficulty',icon('levels')+'<span>AI 对手 · '+levels[prefs.level]+'</span>'+icon('down','chev'),'selector ai')+
-    '<div class="spacer"></div>'+circleBtn('skins','skin','更换外观','dress')+circleBtn('music','music','背景音乐','discBtn')+circleBtn('friends','friends','邀请好友','invite')+circleBtn('audio',prefs.sound?'volume':'muted',prefs.sound?'关闭声音':'开启声音','sound')+
+    '<div class="spacer"></div>'+circleBtn('skins','skin','更换外观','dress')+track+circleBtn('friends','friends','邀请好友','invite')+circleBtn('audio',prefs.sound?'volume':'muted',prefs.sound?'关闭声音':'开启声音','sound')+
     circleBtn('rules','book','玩法说明')+circleBtn('settings','gears','设置')+
     button('new',icon('shuffle')+'新牌局','new gold');
 }
@@ -47,7 +54,9 @@ function profile(i){
 function hub(){
   const n=g.wall.length;
   let winds=M.range(4).map(i=>'<span class="w w'+i+(g.turn===i&&g.phase!=='over'?' lit':'')+'">'+M.winds[M.east(g,i)]+'</span>').join('');
-  return button('log',Art.trim()+'<div class="dial">'+winds+'<b>'+M.title(g)+'</b><span class="ruleline"></span><span class="wall">余 <strong>'+n+'</strong> 张</span></div>','hub','aria-label="查看牌局记录，'+M.title(g)+'，余'+n+'张" title="牌局记录"');
+  const progress=Math.min(1,n/({cn:83,hk:91,tw:63,jp:69,sc:56,gd:83}[g.mode]||83));
+  const gauge='<svg class="gauge" aria-hidden="true" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46.7" pathLength="100" stroke-dasharray="'+(100*progress)+' 100"/></svg>';
+  return button('log',Art.trim()+gauge+'<div class="dial">'+winds+'<b>'+M.title(g)+'</b><span class="ruleline"></span><span class="wall">余 <strong>'+n+'</strong> 张</span></div>','hub','aria-label="查看牌局记录，'+M.title(g)+'，余'+n+'张" title="牌局记录"');
 }
 function backRow(i){
   const p=g.p[i],reveal=p.win||g.phase==='over';
@@ -66,7 +75,7 @@ function river(i){
     return tile(t,(last?'latest ':'')+(chosen>=0&&t===me().h[chosen]?'match ':'')+(j===p.riichiAt?'stick ':'')+(prefs.river?'straight':''))}).join('')+'</div>';
 }
 function board(){
-  $('board').innerHTML=hub()+M.range(4).map(i=>profile(i)+river(i)+(i?backRow(i):'')).join('')+
+  $('board').innerHTML='<div class="tableLine" aria-hidden="true"><i></i><i></i><i></i><i></i></div>'+hub()+M.range(4).map(i=>profile(i)+river(i)+(i?backRow(i):'')).join('')+
     (g.mode==='jp'?button('info','<small>宝牌指示</small>'+shownHand(M.indicators(g))+'<small>'+g.honba+' 本场 · '+g.pot/1000+' 供托</small>','indicators'):current().flowers?button('info','花牌 · '+me().flowers.length+' '+shownHand(me().flowers),'indicators'):'');
 }
 function footer(){
@@ -283,7 +292,7 @@ function picker(title){
   showDialog(title,'<div class="grid">'+entries+'</div>'+line('AI 难度',levelPicker('strength',modalPlan.level))+
     '<p class="fine">开始新局将替换当前对局，重新洗牌并重置本桌积分。</p><div class="choices">'+button('lesson',g.sample?'返回实战':'教学关卡','move')+button('start','开始对局','move gold')+'</div>','wide');
 }
-function closeMenu(){tableAI.cancel();soundEngine.auditionStage(null);if(menu==='result'||menu==='review'&&g.phase==='over')review=true;menu='';D.close();run()}
+function closeMenu(){header();tableAI.cancel();soundEngine.auditionStage(null);if(menu==='result'||menu==='review'&&g.phase==='over')review=true;menu='';D.close();run()}
 function begin(mode,again=false,sample=false){
   closeMenu();pilot=false;review=false;resetInput();
   if(!sample)suspended=null;
@@ -392,7 +401,7 @@ document.addEventListener('click',e=>{
 D.addEventListener('cancel',e=>{e.preventDefault();sound('uiBack');closeMenu()});
 function syncMix(){
   soundEngine.unlock(prefs);soundEngine.config(prefs);
-  for(const backup of [suspended,roomBackup])if(backup)for(const k of ['sound','volume','musicVolume','fx','punch','clarity','uiVolume','hoverTone','autoFire','musicStyle','skin','scene','cast'])backup.prefs[k]=prefs[k];
+  for(const backup of [suspended,roomBackup])if(backup)for(const k of ['sound','volume','musicVolume','fx','punch','material','clarity','uiVolume','hoverTone','autoFire','musicStyle','musicPaused','skin','scene','cast'])backup.prefs[k]=prefs[k];
 }
 document.addEventListener('input',e=>{
   if(['volume','musicVolume','uiVolume','clarity'].includes(e.target.id)){

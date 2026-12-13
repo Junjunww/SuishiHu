@@ -6,7 +6,7 @@
 
 An offline mahjong game with six rulesets, five AI levels, live coaching and hand reviews. Download **SuishiHu.html** and open it in a browser. The interface is in Simplified Chinese.
 
-<img src="game/royal.webp" width="320" alt="东方幻想角色，朱雀、白狐、碧澜、月蚀"> <img src="game/seasons.webp" width="380" alt="四种可切换的牌桌背景">
+<img src="game/neon.webp" width="320" alt="霓虹夜城角色，绯刃、节拍、铁隼、紫蝠"> <img src="game/seasons.webp" width="380" alt="四种可切换的牌桌背景">
 
 ## 先打一局
 
@@ -28,9 +28,9 @@ An offline mahjong game with six rulesets, five AI levels, live coaching and han
 
 ## 换装与音乐
 
-- 在「设置」里分别选择角色、牌具和背景。七套牌具、五种背景和八个角色可以自由组合。「霓虹夜城」可同时切换夜景、牌具和电音。
-- 「音乐」里可以试听古琴夜曲、疾风太鼓和霓虹电音，或分别选择「平时听」和「高潮曲」两份本地歌单。开启自动切换后，内置音乐在一向听时提速，自己听牌或有人立直时切换到高潮曲。
-- 「音效」可分别调节牌声音量、清脆度、撞击力度和界面音量。拖动「牌声清脆度」后松开可试听落牌声。首次点击或触摸游戏后才会播放声音。
+- 在「设置」里分别选择角色、牌具和背景。七套牌具、五种背景和十二个角色可以自由组合。「霓虹夜城」和「竹影山月」可以一起更换整桌角色、背景、牌具、音色和配乐。已有对局会保留。
+- 「音乐」里可以试听《雨巷慢车》《绯焰祭》和《零点超速》，或分别选择「平时听」和「高潮曲」两份本地歌单。开启自动切换后，内置配乐在一向听时增加节奏，听牌和立直时叠加鼓点与和声。可以单独暂停音乐，继续听牌声。
+- 「音效」里有白瓷、竹骨和霓虹三套牌声。可以分别调节牌声音量、清脆度、撞击力度和界面音量。拖动「牌声清脆度」后松开可试听落牌声。首次点击或触摸游戏后才会播放声音。
 - 自选歌曲与导入的头像只在本页使用，刷新后需要重新选择。
 
 ## 可选的联网功能
@@ -57,8 +57,9 @@ npm run build
 | `game/mahjong.js` | 洗牌、牌型判断、计分和本机 AI |
 | `game/rivals.js`、`game/seats.js` | 对手设置、模型请求、动作检查 |
 | `game/coaching.js`、`game/study.js`、`game/review.js` | 提示、对局记录和复盘 |
-| `game/sound.js`、`game/effects.js` | 合成音乐、声音和动画 |
-| `game/art.js`、`game/studio.js`、`game/table.css` | 牌面、角色、背景和界面 |
+| `game/score.js` | 三首原创立体声配乐和四阶段编曲 |
+| `game/sound.js`、`game/effects.js` | 牌声、音乐播放和动画 |
+| `game/art.js`、`game/studio.js`、`game/table.css`、`game/interface.css` | 牌面、角色、背景和界面 |
 | `game/table.js`、`game/index.html` | 牌桌交互和页面结构 |
 | `rooms.mjs`、`drizzle/0000_rooms.sql` | 房间服务和数据库结构 |
 

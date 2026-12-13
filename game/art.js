@@ -1,6 +1,9 @@
 'use strict';
 const Art=(()=>{
 const paths={
+  profile:'M15.7 8a3.7 3.7 0 1 1-7.4 0 3.7 3.7 0 1 1 7.4 0M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1',
+  landscape:'M3 5h18v14H3zM3 17l5-6 4 4 3-3 6 6M17 9h-1',
+  pause:'M8 5v14M16 5v14',
   skin:'M3 3h12v5H3zM15 5h4q2 0 2 2v3q0 2-2 2H9v4M7 16h4v5H7z',
   music:'M10 17V5l10-2v12M10 8l10-2M10 17a3 3 0 1 1-3-3h3M20 15a3 3 0 1 1-3-3h3',
   friends:'M16 19v-2a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v2M13 6a4 4 0 1 1-8 0 4 4 0 1 1 8 0M19 7v6m-3-3h6',

@@ -80,7 +80,8 @@ for(const name of ['uiOpen','uiBack','uiOn','uiOff','uiHover','uiLow','uiError',
   assert.ok(rms(a)>.001&&a.every(x=>Math.abs(x)<1),name);
 }
 for(const style of [0,1,2])for(const stage of [0,1,2,3]){
-  const a=S.anthem(3,stage,style);
+  const [a,right]=S.score.frame(3,stage,style);
+  assert.ok(right.length===a.length&&rms(right)>.01&&right.some((x,k)=>x!==a[k]));
   assert.ok(rms(a)>.01&&a.every(x=>Math.abs(x)<1));
 }
 assert.ok(rms(S.render('play',2))>1.45*rms(S.render('play',0)));

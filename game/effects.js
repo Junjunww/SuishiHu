@@ -118,7 +118,7 @@ const examples=[
 ];
 function soundPanel(){
   return field('sound','开启声音')+slide('volume','麻将音效')+slide('uiVolume','界面音效')+
-    line('撞击力度',seg('punch',['轻柔','清脆','重击'],prefs.punch))+slide('clarity','牌声清脆度')+field('hoverTone','鼠标经过时提示')+
+    line('麻将材质',seg('material',['白瓷','竹骨','霓虹'],prefs.material))+line('撞击力度',seg('punch',['轻柔','清脆','重击'],prefs.punch))+slide('clarity','牌声清脆度')+field('hoverTone','鼠标经过时提示')+
     '<div class="audition">'+examples.map(([,x],i)=>button('listen:'+i,icon('play')+x,'previewSound')).join('')+'</div><small class="soundState" aria-live="polite">调整清脆度后会自动试听落牌声。向右更清亮，向左更柔和。</small>';
 }
 function audition(i){

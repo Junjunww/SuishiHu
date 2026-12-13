@@ -52,7 +52,7 @@ for(let id=1;id<=65;id++)study.save({...b,id});
 assert.equal(Study(M).history().length,60);assert.equal(study.history().at(-1).id,6);
 console.log(actions+' saved choices, '+rows+' tile comparisons verified');
 const kinds=['deal','draw','play','chi','pon','kan','swap','win','other','tick','select','ready','hint','good','undo','end','riichi'];
-for(let a of [...kinds.map(k=>sound.render(k)),...Array.from({length:16},(_,i)=>sound.bar(i))]){
+for(let a of [...kinds.map(k=>sound.render(k)),...Array.from({length:16},(_,i)=>sound.score.frame(i)[0])]){
   let peak=0,energy=0;
   for(const v of a){peak=Math.max(peak,Math.abs(v));energy+=v*v}
   assert.ok(Number.isFinite(energy)&&energy>0);assert.ok(peak<1&&peak>.001);
@@ -85,3 +85,10 @@ for(const style of [0,1,2]){
   }
 }
 console.log('Tile timbre, peak levels and decay verified at three strengths and clarity settings.');
+for(const material of [0,1,2]){
+  for(const name of ['draw','play','chi','pon','kan']){
+    const a=sound.render(name,2,72,material);
+    assert.ok(a.every(x=>Math.abs(x)<.97)&&a.some(x=>Math.abs(x)>.08),name+' material '+material);
+  }
+}
+console.log('All three tile materials verified.');
