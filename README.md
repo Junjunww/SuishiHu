@@ -77,6 +77,16 @@ npm run build
 
 自建房间服务时，使用构建生成的 `dist/server/index.js` 作为 Worker 入口，绑定名为 `DB` 的 D1 数据库并运行 `drizzle/0000_rooms.sql`。网页和 `/room` 需要同源。托管版的 `/rival` 依赖身份验证服务注入的 `oai-authenticated-user-id`。自建服务时请接入自己的身份验证，移除客户端传入的同名请求头，或关闭该路由。
 
+## 创作说明 · Creator’s note
+
+做这张牌桌，是想在犹豫该打哪一张的时候，能停下来想一想，也能听听自己写的曲子。我把它作为个人兴趣项目来维护，供大家娱乐和学习，自己不作商业使用。
+
+I wanted a mahjong table where I could pause over a tricky discard and play a tune I wrote myself. I maintain this as a personal, noncommercial project for play and learning.
+
+以上是我的创作初衷。代码和字体的使用条件见下方许可。
+
+This note describes my intentions as the creator. The licenses below govern the code and fonts.
+
 ## 许可
 
 本项目采用 [MIT 许可](LICENSE)。内置字体 `game/serif.woff` 依照 [SIL Open Font License 1.1](game/font-license.txt) 分发。
